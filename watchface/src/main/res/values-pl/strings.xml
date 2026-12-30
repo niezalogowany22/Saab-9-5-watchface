@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="watch_face_name">Saab 9-5 watchface</string>
+  <string name="slot_sun">Wschód i zachód słońca</string>
+  <string name="slot_event">Wydarzenie</string>
+  <string name="slot_pogoda">Pole pogody (puste = pogoda)</string>
+  <string name="label_steps">x1000</string>
+  <string name="no_events">BRAK PLANÓW</string>
+  <string name="day_1">NIE</string>
+  <string name="day_2">PON</string>
+  <string name="day_3">WTO</string>
+  <string name="day_4">ŚRO</string>
+  <string name="day_5">CZW</string>
+  <string name="day_6">PIĄ</string>
+  <string name="day_7">SOB</string>
+  <string name="month_1">STY</string>
+  <string name="month_2">LUT</string>
+  <string name="month_3">MAR</string>
+  <string name="month_4">KWI</string>
+  <string name="month_5">MAJ</string>
+  <string name="month_6">CZE</string>
+  <string name="month_7">LIP</string>
+  <string name="month_8">SIE</string>
+  <string name="month_9">WRZ</string>
+  <string name="month_10">PAŹ</string>
+  <string name="month_11">LIS</string>
+  <string name="month_12">GRU</string>
+</resources>

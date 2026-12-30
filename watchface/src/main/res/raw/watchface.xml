@@ -1,0 +1,733 @@
+<?xml version='1.0' encoding='utf-8'?>
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+  <Metadata key="PREVIEW_TIME" value="21:44:00"/>
+  <BitmapFonts>
+    <BitmapFont name="pogoda_dzien">
+      <Character name="0" resource="w_question_mark" width="56" height="56"/>
+      <Character name="1" resource="w_sun" width="56" height="56"/>
+      <Character name="2" resource="w_cloud" width="56" height="56"/>
+      <Character name="3" resource="w_cloud_fog" width="56" height="56"/>
+      <Character name="4" resource="w_cloud_rain_heavy" width="56" height="56"/>
+      <Character name="5" resource="w_snowflake" width="56" height="56"/>
+      <Character name="6" resource="w_cloud_rain" width="56" height="56"/>
+      <Character name="7" resource="w_cloud_snow" width="56" height="56"/>
+      <Character name="8" resource="w_sun" width="56" height="56"/>
+      <Character name="9" resource="w_cloud_storm" width="56" height="56"/>
+      <Word name="10" resource="w_cloud_sleet" width="56" height="56"/>
+      <Word name="11" resource="w_cloud_snow" width="56" height="56"/>
+      <Word name="12" resource="w_cloud_drizzle" width="56" height="56"/>
+      <Word name="13" resource="w_mist" width="56" height="56"/>
+      <Word name="14" resource="w_cloud_sun" width="56" height="56"/>
+      <Word name="15" resource="w_wind" width="56" height="56"/>
+    </BitmapFont>
+    <BitmapFont name="pogoda_noc">
+      <Character name="0" resource="w_question_mark" width="56" height="56"/>
+      <Character name="1" resource="w_moon" width="56" height="56"/>
+      <Character name="2" resource="w_cloud" width="56" height="56"/>
+      <Character name="3" resource="w_cloud_fog" width="56" height="56"/>
+      <Character name="4" resource="w_cloud_rain_heavy" width="56" height="56"/>
+      <Character name="5" resource="w_snowflake" width="56" height="56"/>
+      <Character name="6" resource="w_cloud_rain" width="56" height="56"/>
+      <Character name="7" resource="w_cloud_snow" width="56" height="56"/>
+      <Character name="8" resource="w_moon" width="56" height="56"/>
+      <Character name="9" resource="w_cloud_storm" width="56" height="56"/>
+      <Word name="10" resource="w_cloud_sleet" width="56" height="56"/>
+      <Word name="11" resource="w_cloud_snow" width="56" height="56"/>
+      <Word name="12" resource="w_cloud_drizzle" width="56" height="56"/>
+      <Word name="13" resource="w_mist" width="56" height="56"/>
+      <Word name="14" resource="w_cloud_moon" width="56" height="56"/>
+      <Word name="15" resource="w_wind" width="56" height="56"/>
+    </BitmapFont>
+  </BitmapFonts>
+  <Scene backgroundColor="#000000">
+    <Group name="dzien" x="0" y="0" width="450" height="450">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <PartImage x="0" y="0" width="450" height="450">
+        <Image resource="tlo"/>
+      </PartImage>
+      <PartImage x="206" y="199" width="36" height="36">
+        <Image resource="moja_grafika"/>
+      </PartImage>
+      <Condition>
+        <Expressions>
+          <Expression name="rezerwa"><![CDATA[[BATTERY_PERCENT] < 10]]></Expression>
+        </Expressions>
+        <Compare expression="rezerwa">
+          <PartImage x="196" y="289" width="58" height="58" alpha="255">
+            <Image resource="check_engine"/>
+          </PartImage>
+        </Compare>
+        <Default>
+          <PartDraw x="196" y="289" width="1" height="1">
+            <Rectangle x="0" y="0" width="1" height="1">
+              <Fill color="#00000000"/>
+            </Rectangle>
+          </PartDraw>
+        </Default>
+      </Condition>
+      <Condition>
+        <Expressions>
+          <Expression name="powiadomienia"><![CDATA[[UNREAD_NOTIFICATION_COUNT] > 0]]></Expression>
+        </Expressions>
+        <Compare expression="powiadomienia">
+          <PartImage x="190" y="242" width="70" height="46">
+            <Image resource="info_displ"/>
+          </PartImage>
+        </Compare>
+        <Default>
+          <PartDraw x="190" y="242" width="1" height="1">
+            <Rectangle x="0" y="0" width="1" height="1">
+              <Fill color="#00000000"/>
+            </Rectangle>
+          </PartDraw>
+        </Default>
+      </Condition>
+      <PartImage x="235" y="366" width="38" height="38">
+        <Image resource="aku_ok"/>
+      </PartImage>
+      <Condition>
+        <Expressions>
+          <Expression name="pogoda"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+        </Expressions>
+        <Compare expression="pogoda">
+          <Condition>
+            <Expressions>
+              <Expression name="dzien"><![CDATA[[WEATHER.IS_DAY]]]></Expression>
+            </Expressions>
+            <Compare expression="dzien">
+              <PartText x="182" y="372" width="28" height="28">
+                <Text>
+                  <BitmapFont family="pogoda_dzien" size="27">
+                    <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                  </BitmapFont>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartText x="182" y="372" width="28" height="28">
+                <Text>
+                  <BitmapFont family="pogoda_noc" size="27">
+                    <Template><![CDATA[%s]]><Parameter expression="[WEATHER.CONDITION] &lt;= 15 ? [WEATHER.CONDITION] : 0"/></Template>
+                  </BitmapFont>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+          <Condition>
+            <Expressions>
+              <Expression name="dlugie"><![CDATA[[WEATHER.TEMPERATURE] <= -10 || [WEATHER.TEMPERATURE] >= 100]]></Expression>
+              <Expression name="stopnie_f"><![CDATA[[WEATHER.TEMPERATURE_UNIT] == 2]]></Expression>
+            </Expressions>
+            <Compare expression="dlugie">
+              <PartText x="75" y="342" width="75" height="40">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="30" color="#ffa63d">
+                    <Template><![CDATA[%s°]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Compare expression="stopnie_f">
+              <PartText x="75" y="342" width="75" height="40">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="30" color="#ffa63d">
+                    <Template><![CDATA[%s°F]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartText x="75" y="342" width="75" height="40">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="30" color="#ffa63d">
+                    <Template><![CDATA[%s°C]]><Parameter expression="[WEATHER.TEMPERATURE]"/></Template>
+                  </Font>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+        </Compare>
+        <Default>
+          <PartText x="75" y="342" width="75" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">--°</Font>
+            </Text>
+          </PartText>
+          <PartImage x="182" y="372" width="27" height="27">
+            <Image resource="w_cloud"/>
+          </PartImage>
+        </Default>
+      </Condition>
+      <Condition>
+        <Expressions>
+          <Expression name="jest_temp"><![CDATA[[WEATHER.IS_AVAILABLE]]]></Expression>
+        </Expressions>
+        <Compare expression="jest_temp">
+          <Condition>
+            <Expressions>
+              <Expression name="fahrenheit"><![CDATA[[WEATHER.TEMPERATURE_UNIT] == 2]]></Expression>
+            </Expressions>
+            <Compare expression="fahrenheit">
+              <PartImage x="115" y="282" width="160" height="160" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="135 + (clamp([WEATHER.TEMPERATURE], -4, 104) + 4) * 0.833333"/>
+                <Image resource="wsk_temp"/>
+              </PartImage>
+            </Compare>
+            <Default>
+              <PartImage x="115" y="282" width="160" height="160" pivotX="0.5" pivotY="0.5">
+                <Transform target="angle" value="135 + (clamp([WEATHER.TEMPERATURE], -20, 40) + 20) * 1.5"/>
+                <Image resource="wsk_temp"/>
+              </PartImage>
+            </Default>
+          </Condition>
+        </Compare>
+        <Default>
+          <PartImage x="115" y="282" width="160" height="160" pivotX="0.5" pivotY="0.5" angle="135">
+            <Image resource="wsk_temp"/>
+          </PartImage>
+        </Default>
+      </Condition>
+      <PartText x="54" y="279" width="132" height="24">
+        <Text align="CENTER" maxLines="1">
+          <Font family="cabin" size="17" color="#1fe06a">label_steps</Font>
+        </Text>
+      </PartText>
+      <Condition>
+        <Expressions>
+          <Expression name="day1"><![CDATA[[DAY_OF_WEEK] == 1]]></Expression>
+          <Expression name="day2"><![CDATA[[DAY_OF_WEEK] == 2]]></Expression>
+          <Expression name="day3"><![CDATA[[DAY_OF_WEEK] == 3]]></Expression>
+          <Expression name="day4"><![CDATA[[DAY_OF_WEEK] == 4]]></Expression>
+          <Expression name="day5"><![CDATA[[DAY_OF_WEEK] == 5]]></Expression>
+          <Expression name="day6"><![CDATA[[DAY_OF_WEEK] == 6]]></Expression>
+        </Expressions>
+        <Compare expression="day1">
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_1</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="day2">
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_2</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="day3">
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_3</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="day4">
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_4</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="day5">
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_5</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="day6">
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_6</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="134" y="62" width="64" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">day_7</Font>
+            </Text>
+          </PartText>
+        </Default>
+      </Condition>
+      <PartText x="197" y="62" width="56" height="40">
+        <Text align="CENTER" maxLines="1">
+          <Font family="piksel" size="30" color="#ffa63d">
+            <Template><![CDATA[%s]]><Parameter expression="[DAY_Z]"/></Template>
+          </Font>
+        </Text>
+      </PartText>
+      <Condition>
+        <Expressions>
+          <Expression name="month1"><![CDATA[[MONTH] == 1]]></Expression>
+          <Expression name="month2"><![CDATA[[MONTH] == 2]]></Expression>
+          <Expression name="month3"><![CDATA[[MONTH] == 3]]></Expression>
+          <Expression name="month4"><![CDATA[[MONTH] == 4]]></Expression>
+          <Expression name="month5"><![CDATA[[MONTH] == 5]]></Expression>
+          <Expression name="month6"><![CDATA[[MONTH] == 6]]></Expression>
+          <Expression name="month7"><![CDATA[[MONTH] == 7]]></Expression>
+          <Expression name="month8"><![CDATA[[MONTH] == 8]]></Expression>
+          <Expression name="month9"><![CDATA[[MONTH] == 9]]></Expression>
+          <Expression name="month10"><![CDATA[[MONTH] == 10]]></Expression>
+          <Expression name="month11"><![CDATA[[MONTH] == 11]]></Expression>
+        </Expressions>
+        <Compare expression="month1">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_1</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month2">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_2</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month3">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_3</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month4">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_4</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month5">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_5</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month6">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_6</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month7">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_7</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month8">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_8</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month9">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_9</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month10">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_10</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Compare expression="month11">
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_11</Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="252" y="62" width="60" height="40">
+            <Text align="START" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">month_12</Font>
+            </Text>
+          </PartText>
+        </Default>
+      </Condition>
+      <DigitalClock x="84" y="100" width="282" height="94">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="282" height="94">
+          <Font family="segmenty" size="87" color="#ffb650"/>
+        </TimeText>
+      </DigitalClock>
+      <Condition>
+        <Expressions>
+          <Expression name="format_24"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+        </Expressions>
+        <Compare expression="format_24">
+          <PartDraw x="0" y="0" width="1" height="1">
+            <Rectangle x="0" y="0" width="1" height="1">
+              <Fill color="#00000000"/>
+            </Rectangle>
+          </PartDraw>
+        </Compare>
+        <Default>
+          <Condition>
+            <Expressions>
+              <Expression name="po_poludniu"><![CDATA[[AMPM_STATE] == 1]]></Expression>
+            </Expressions>
+            <Compare expression="po_poludniu">
+              <PartText x="319" y="188" width="54" height="32">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="20" color="#ffa63d">PM</Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartText x="319" y="188" width="54" height="32">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="20" color="#ffa63d">AM</Font>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+        </Default>
+      </Condition>
+      <PartImage x="40" y="189" width="160" height="160" pivotX="0.5" pivotY="0.5">
+        <Transform target="angle" value="155 + clamp([STEP_COUNT], 0, 7000) * 0.0328571"/>
+        <Image resource="wsk_kroki"/>
+      </PartImage>
+      <PartText x="74" y="303" width="92" height="24">
+        <Text align="END" maxLines="1">
+          <Font family="zegary7" size="21" color="#ffa63d">
+            <Template><![CDATA[%s]]><Parameter expression="[STEP_COUNT]"/></Template>
+          </Font>
+        </Text>
+      </PartText>
+      <PartImage x="234" y="188" width="160" height="160" pivotX="0.5" pivotY="0.5">
+        <Transform target="angle" value="197 + (clamp([HEART_RATE], 40, 180) - 40) * 0.9"/>
+        <Image resource="wsk_turbo"/>
+      </PartImage>
+      <Condition>
+        <Expressions>
+          <Expression name="jest_tetno"><![CDATA[[HEART_RATE] > 0]]></Expression>
+        </Expressions>
+        <Compare expression="jest_tetno">
+          <PartText x="298" y="295" width="63" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">
+                <Template><![CDATA[%s]]><Parameter expression="[HEART_RATE]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="298" y="295" width="63" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">--</Font>
+            </Text>
+          </PartText>
+        </Default>
+      </Condition>
+      <PartImage x="175" y="282" width="160" height="160" pivotX="0.5" pivotY="0.5">
+        <Transform target="angle" value="45 - [BATTERY_PERCENT] * 0.9"/>
+        <Image resource="wsk_bateria"/>
+      </PartImage>
+      <Condition>
+        <Expressions>
+          <Expression name="pelna"><![CDATA[[BATTERY_PERCENT] >= 100]]></Expression>
+        </Expressions>
+        <Compare expression="pelna">
+          <PartText x="298" y="342" width="63" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">
+                <Template><![CDATA[%s]]><Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+        </Compare>
+        <Default>
+          <PartText x="298" y="342" width="45" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">
+                <Template><![CDATA[%s]]><Parameter expression="[BATTERY_PERCENT]"/></Template>
+              </Font>
+            </Text>
+          </PartText>
+          <PartText x="337" y="342" width="24" height="40">
+            <Text align="END" maxLines="1">
+              <Font family="piksel" size="30" color="#ffa63d">%</Font>
+            </Text>
+          </PartText>
+        </Default>
+      </Condition>
+      <PartDraw x="77" y="100" width="296" height="94">
+        <Launch target="ALARM"/>
+        <Rectangle x="0" y="0" width="296" height="94">
+          <Fill color="#00000000"/>
+        </Rectangle>
+      </PartDraw>
+      <PartDraw x="137" y="69" width="173" height="26">
+        <Launch target="CALENDAR"/>
+        <Rectangle x="0" y="0" width="173" height="26">
+          <Fill color="#00000000"/>
+        </Rectangle>
+      </PartDraw>
+      <PartDraw x="246" y="206" width="132" height="122">
+        <Launch target="HEALTH_HEART_RATE"/>
+        <Rectangle x="0" y="0" width="132" height="122">
+          <Fill color="#00000000"/>
+        </Rectangle>
+      </PartDraw>
+      <PartDraw x="226" y="332" width="122" height="68">
+        <Launch target="BATTERY_STATUS"/>
+        <Rectangle x="0" y="0" width="122" height="68">
+          <Fill color="#00000000"/>
+        </Rectangle>
+      </PartDraw>
+    </Group>
+    <ComplicationSlot slotId="1" x="170" y="32" width="114" height="36" displayName="slot_sun" isCustomizable="TRUE" supportedTypes="SHORT_TEXT EMPTY">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <BoundingBox x="0" y="0" width="114" height="36"/>
+      <DefaultProviderPolicy defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT"/>
+      <Complication type="SHORT_TEXT">
+        <PartDraw x="36" y="5" width="76" height="26">
+          <RoundRectangle x="0" y="0" width="76" height="26" cornerRadiusX="3" cornerRadiusY="3">
+            <Fill color="#371a08"/>
+          </RoundRectangle>
+        </PartDraw>
+        <Condition>
+          <Expressions>
+            <Expression name="ma_ikone"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+          </Expressions>
+          <Compare expression="ma_ikone">
+            <PartImage x="0" y="2" width="32" height="32" tintColor="#1fe06a">
+              <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+            </PartImage>
+          </Compare>
+          <Default>
+            <PartImage x="0" y="2" width="32" height="32">
+              <Image resource="slonce"/>
+            </PartImage>
+          </Default>
+        </Condition>
+        <Condition>
+          <Expressions>
+            <Expression name="dluzszy"><![CDATA[textLength([COMPLICATION.TEXT]) > 5]]></Expression>
+          </Expressions>
+          <Compare expression="dluzszy">
+            <PartText x="33" y="-2" width="82" height="40">
+              <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                <Font family="piksel_wysoki" size="20" color="#ffa63d">
+                  <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartText x="32" y="-2" width="81" height="40">
+              <Text align="END" maxLines="1">
+                <Font family="piksel" size="30" color="#ffa63d">
+                  <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Default>
+        </Condition>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="2" x="129" y="394" width="192" height="49" displayName="slot_event" isCustomizable="TRUE" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <BoundingBox x="0" y="0" width="192" height="49"/>
+      <DefaultProviderPolicy defaultSystemProvider="NEXT_EVENT" defaultSystemProviderType="LONG_TEXT"/>
+      <Complication type="LONG_TEXT">
+        <PartDraw x="12" y="9" width="168" height="25">
+          <RoundRectangle x="0" y="0" width="168" height="25" cornerRadiusX="3" cornerRadiusY="3">
+            <Fill color="#371a08"/>
+          </RoundRectangle>
+        </PartDraw>
+        <Condition>
+          <Expressions>
+            <Expression name="ma_godzine"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+          </Expressions>
+          <Compare expression="ma_godzine">
+            <PartText x="14" y="3" width="164" height="37">
+              <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                <Font family="piksel" size="25" color="#ffa63d">
+                  <Template><![CDATA[%s %s]]><Parameter expression="subText([COMPLICATION.TITLE], 0, 5)"/><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Compare>
+          <Default>
+            <Condition>
+              <Expressions>
+                <Expression name="dlugi"><![CDATA[textLength([COMPLICATION.TEXT]) > 16]]></Expression>
+              </Expressions>
+              <Compare expression="dlugi">
+                <Condition>
+                  <Expressions>
+                    <Expression name="brak"><![CDATA[subText([COMPLICATION.TEXT], 0, 4) == "Brak" || subText([COMPLICATION.TEXT], 0, 4) == "No u"]]></Expression>
+                  </Expressions>
+                  <Compare expression="brak">
+                    <PartText x="14" y="3" width="164" height="37">
+                      <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                        <Font family="piksel" size="25" color="#ffa63d">no_events</Font>
+                      </Text>
+                    </PartText>
+                  </Compare>
+                  <Default>
+                    <PartText x="14" y="3" width="164" height="37">
+                      <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                        <Font family="piksel" size="25" color="#ffa63d">
+                          <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                        </Font>
+                      </Text>
+                    </PartText>
+                  </Default>
+                </Condition>
+              </Compare>
+              <Default>
+                <PartText x="14" y="3" width="164" height="37">
+                  <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                    <Font family="piksel" size="25" color="#ffa63d">
+                      <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                    </Font>
+                  </Text>
+                </PartText>
+              </Default>
+            </Condition>
+          </Default>
+        </Condition>
+      </Complication>
+      <Complication type="SHORT_TEXT">
+        <PartDraw x="12" y="9" width="168" height="25">
+          <RoundRectangle x="0" y="0" width="168" height="25" cornerRadiusX="3" cornerRadiusY="3">
+            <Fill color="#371a08"/>
+          </RoundRectangle>
+        </PartDraw>
+        <Condition>
+          <Expressions>
+            <Expression name="ma_tytul"><![CDATA[[COMPLICATION.TITLE] != null]]></Expression>
+          </Expressions>
+          <Compare expression="ma_tytul">
+            <PartText x="14" y="3" width="164" height="37">
+              <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                <Font family="piksel" size="25" color="#ffa63d">
+                  <Template><![CDATA[%s %s]]><Parameter expression="[COMPLICATION.TEXT]"/><Parameter expression="[COMPLICATION.TITLE]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Compare>
+          <Default>
+            <PartText x="14" y="3" width="164" height="37">
+              <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+                <Font family="piksel" size="25" color="#ffa63d">
+                  <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                </Font>
+              </Text>
+            </PartText>
+          </Default>
+        </Condition>
+      </Complication>
+    </ComplicationSlot>
+    <ComplicationSlot slotId="3" x="77" y="327" width="73" height="48" displayName="slot_pogoda" isCustomizable="TRUE" supportedTypes="SHORT_TEXT EMPTY">
+      <Variant mode="AMBIENT" target="alpha" value="0"/>
+      <BoundingBox x="0" y="0" width="73" height="48"/>
+      <DefaultProviderPolicy defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="0" y="0" width="73" height="48">
+          <Image resource="pole_pogoda"/>
+        </PartImage>
+        <Condition>
+          <Expressions>
+            <Expression name="ma_ikone"><![CDATA[[COMPLICATION.MONOCHROMATIC_IMAGE] != null]]></Expression>
+          </Expressions>
+          <Compare expression="ma_ikone">
+            <PartImage x="27" y="0" width="22" height="22" tintColor="#1fe06a">
+              <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/>
+            </PartImage>
+          </Compare>
+          <Default>
+            <PartDraw x="0" y="0" width="1" height="1">
+              <Rectangle x="0" y="0" width="1" height="1">
+                <Fill color="#00000000"/>
+              </Rectangle>
+            </PartDraw>
+          </Default>
+        </Condition>
+        <PartText x="1" y="17" width="71" height="36">
+          <Text align="CENTER" maxLines="1" ellipsis="TRUE">
+            <Font family="piksel_wysoki" size="20" color="#ffa63d">
+              <Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]"/></Template>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+    <Group name="noc" x="0" y="0" width="450" height="450" alpha="0">
+      <Variant mode="AMBIENT" target="alpha" value="255"/>
+      <PartImage x="0" y="0" width="450" height="450">
+        <Image resource="noc_skala"/>
+      </PartImage>
+      <DigitalClock x="84" y="100" width="282" height="94">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="282" height="94">
+          <Font family="segmenty" size="87" color="#b86f14"/>
+        </TimeText>
+      </DigitalClock>
+      <Condition>
+        <Expressions>
+          <Expression name="format_24"><![CDATA[[IS_24_HOUR_MODE]]]></Expression>
+        </Expressions>
+        <Compare expression="format_24">
+          <PartDraw x="0" y="0" width="1" height="1">
+            <Rectangle x="0" y="0" width="1" height="1">
+              <Fill color="#00000000"/>
+            </Rectangle>
+          </PartDraw>
+        </Compare>
+        <Default>
+          <Condition>
+            <Expressions>
+              <Expression name="po_poludniu"><![CDATA[[AMPM_STATE] == 1]]></Expression>
+            </Expressions>
+            <Compare expression="po_poludniu">
+              <PartText x="319" y="188" width="54" height="32">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="20" color="#b86f14">PM</Font>
+                </Text>
+              </PartText>
+            </Compare>
+            <Default>
+              <PartText x="319" y="188" width="54" height="32">
+                <Text align="END" maxLines="1">
+                  <Font family="piksel" size="20" color="#b86f14">AM</Font>
+                </Text>
+              </PartText>
+            </Default>
+          </Condition>
+        </Default>
+      </Condition>
+      <Condition>
+        <Expressions>
+          <Expression name="rezerwa"><![CDATA[[BATTERY_PERCENT] < 10]]></Expression>
+        </Expressions>
+        <Compare expression="rezerwa">
+          <PartImage x="196" y="289" width="58" height="58" alpha="190">
+            <Image resource="check_engine"/>
+          </PartImage>
+        </Compare>
+        <Default>
+          <PartDraw x="196" y="289" width="1" height="1">
+            <Rectangle x="0" y="0" width="1" height="1">
+              <Fill color="#00000000"/>
+            </Rectangle>
+          </PartDraw>
+        </Default>
+      </Condition>
+    </Group>
+  </Scene>
+</WatchFace>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="watch_face_name">Saab 9-5 watchface</string>
+  <string name="slot_sun">Sunrise and sunset</string>
+  <string name="slot_event">Event</string>
+  <string name="slot_pogoda">Weather field (empty = weather)</string>
+  <string name="label_steps">x1000</string>
+  <string name="no_events">NO EVENTS</string>
+  <string name="day_1">SUN</string>
+  <string name="day_2">MON</string>
+  <string name="day_3">TUE</string>
+  <string name="day_4">WED</string>
+  <string name="day_5">THU</string>
+  <string name="day_6">FRI</string>
+  <string name="day_7">SAT</string>
+  <string name="month_1">JAN</string>
+  <string name="month_2">FEB</string>
+  <string name="month_3">MAR</string>
+  <string name="month_4">APR</string>
+  <string name="month_5">MAY</string>
+  <string name="month_6">JUN</string>
+  <string name="month_7">JUL</string>
+  <string name="month_8">AUG</string>
+  <string name="month_9">SEP</string>
+  <string name="month_10">OCT</string>
+  <string name="month_11">NOV</string>
+  <string name="month_12">DEC</string>
+</resources>
