@@ -146,6 +146,7 @@ def cond(exprs, default):
 def needle_xml(img, hub, expr):
     x, y = hub
     return f'<PartImage {geo((x-80, y-80, 160, 160))} pivotX="0.5" pivotY="0.5"><Transform target="angle" value="{expr}"/><Image resource="{img}"/></PartImage>'
+WEATHER_APP = 'com.samsung.android.watch.weather'  # nie ma systemowego skrótu do pogody; działa na zegarkach Samsunga
 def tap(box, target):
     return f'<PartDraw {geo(box)}><Launch target="{target}"/><Rectangle x="0" y="0" width="{box[2]}" height="{box[3]}"><Fill color="#00000000"/></Rectangle></PartDraw>'
 def group(name, inner, attrs='', first=''):
@@ -187,7 +188,33 @@ AKU = f'<PartImage {geo((*AK, AK[2]))}><Image resource="aku_ok"/></PartImage>'
 INFO = (190, 242, 70, 46)
 NOTE = cond([('powiadomienia', '[UNREAD_NOTIFICATION_COUNT] > 0', f'<PartImage {geo(INFO)}><Image resource="info_displ"/></PartImage>')],
     f'<PartDraw {geo((INFO[0], INFO[1], 1, 1))}><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000"/></Rectangle></PartDraw>')
-OWN = '<PartImage x="206" y="199" width="36" height="36"><Image resource="moja_grafika"/></PartImage>' if os.path.exists(f'{DR}/moja_grafika.png') else ''
+# logo do wyboru w Dostosuj: (id, plik w tools/logo, szerokość na tarczy, środek y); brak pliku = brak pozycji na liście
+def logos():
+    from PIL import Image
+    import io
+    def kolor(a): o = Image.new('RGBA', a.size, (0xb8, 0xb8, 0xb8, 0)); o.putalpha(a); return o
+    def szary(g):  # jeden odcień dla wszystkich: jasność przechodzi w krycie, kolor jest stały
+        k = Image.new('RGBA', g.size, (0, 0, 0, 255)); k.alpha_composite(g); k = k.convert('L'); q = k.histogram(); m = max(range(100, 256), key=lambda v: q[v])
+        return kolor(k.point([0 if v < .35*m else min(255, round(v*255/m)) for v in range(256)]))
+    out = []
+    if os.path.exists(f'{DR}/moja_grafika.png'):
+        szary(Image.open(f'{DR}/moja_grafika.png').convert('RGBA')).save(f'{DR}/logo_95.png', optimize=True); out = [('95', 'logo_95', (206, 199, 36, 36))]
+    for i, f, w, cy in (('95_sedan', '95_sedan.png', 46, 215), ('95_sportcombi', '95_sportcombi.png', 90, 209), ('93', '93.png', 36, 215),
+                        ('napis', 'napis.svg', 70, 217), ('godlo', 'godlo.svg', 35, 222)):
+        p = f'{ROOT}/tools/logo/{f}'
+        if not os.path.exists(p): continue
+        g = Image.open(io.BytesIO(subprocess.run(['rsvg-convert', '-w', '640', p], check=True, capture_output=True).stdout) if f.endswith('svg') else p).convert('RGBA')
+        g = szary(g); g = g.crop(g.getchannel('A').getbbox())
+        h = round(w*g.height/g.width); kolor(g.getchannel('A').resize((w*3, h*3), Image.LANCZOS)).save(f'{DR}/logo_{i}.png', optimize=True)
+        out.append((i, f'logo_{i}', ((226 if w > 80 else 224)-w//2, cy-h//2, w, h)))
+    for i, d, _ in out:  # ikona na liście w Dostosuj
+        g = Image.open(f'{DR}/{d}.png').convert('RGBA'); g = g.crop(g.getchannel('A').getbbox()); g.thumbnail((76, 76), Image.LANCZOS)
+        k = Image.new('RGBA', (96, 96), (5, 6, 7, 255)); k.alpha_composite(g, ((96-g.width)//2, (96-g.height)//2)); k.save(f'{DR}/ikona_{i}.png', optimize=True)
+    subprocess.run(['rsvg-convert', '-o', f'{DR}/ikona_brak.png'], check=True, input=b'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#050607"/><path d="M32 48h32" stroke="#b0b0b0" stroke-width="5" stroke-linecap="round"/></svg>')
+    return out
+LOGOS = logos()
+OWN = '<ListConfiguration id="logo">' + ''.join(f'<ListOption id="{i}"><PartImage {geo(b)}><Image resource="{d}"/></PartImage></ListOption>' for i, d, b in LOGOS) + f'<ListOption id="brak">{EMPTY}</ListOption></ListConfiguration>'
+CONF = f'<UserConfigurations><ListConfiguration id="logo" displayName="conf_logo" defaultValue="{LOGOS[0][0]}">' + ''.join(f'<ListOption id="{i}" displayName="logo_{i}" icon="ikona_{i}"/>' for i, _, _ in LOGOS) + '<ListOption id="brak" displayName="logo_brak" icon="ikona_brak"/></ListConfiguration></UserConfigurations>'
 DATA = OWN + lamp(255) + NOTE + AKU + weather + TGAUGE + text(LAB, 'label_steps', [], 17, GREEN, 'cabin', 'CENTER') + date(AMBER) + clock(TCOL) + ampm(AMBER) \
   + needle_xml('wsk_kroki', STEP_HUB, '155 + clamp([STEP_COUNT], 0, 7000) * 0.0328571') \
   + text(STEPS, '%s', ['[STEP_COUNT]'], Z_STEPS, AMBER, 'zegary7') \
@@ -196,13 +223,13 @@ DATA = OWN + lamp(255) + NOTE + AKU + weather + TGAUGE + text(LAB, 'label_steps'
   + needle_xml('wsk_bateria', BAT_HUB, '45 - [BATTERY_PERCENT] * 0.9') \
   + cond([('pelna', '[BATTERY_PERCENT] >= 100', text(BAT, '%s', ['[BATTERY_PERCENT]'], 30, AMBER, 'piksel'))],
       text((BAT[0], BAT[1], PCT[0]-BAT[0], 40), '%s', ['[BATTERY_PERCENT]'], 30, AMBER, 'piksel') + text(PCT, '%', [], 30, AMBER, 'piksel')) \
-  + tap(WINS['time'], 'ALARM') + tap(WINS['date'], 'CALENDAR') + tap((246, 206, 132, 122), 'HEALTH_HEART_RATE') + tap((226, 332, 122, 68), 'BATTERY_STATUS')
+  + tap(WINS['time'], 'ALARM') + tap(WINS['date'], 'CALENDAR') + tap((246, 206, 132, 122), 'HEALTH_HEART_RATE') + tap((226, 332, 122, 68), 'BATTERY_STATUS') + tap((152, 332, 72, 68), WEATHER_APP)
 
 HIDE = '<Variant mode="AMBIENT" target="alpha" value="0"/>'
 def win(w, h, x=0, y=0): return f'<PartDraw x="{x}" y="{y}" width="{w}" height="{h}"><RoundRectangle x="0" y="0" width="{w}" height="{h}" cornerRadiusX="3" cornerRadiusY="3"><Fill color="{WIN}"/></RoundRectangle></PartDraw>'
 def slot(i, box, label, prov, typ, inner):
     comps = ''.join(f'<Complication type="{t}">{c}</Complication>' for t, c in inner)
-    return f'<ComplicationSlot slotId="{i}" {geo(box)} displayName="{label}" isCustomizable="TRUE" supportedTypes="{" ".join(t for t, _ in inner)} EMPTY">{HIDE}<BoundingBox x="0" y="0" width="{box[2]}" height="{box[3]}"/><DefaultProviderPolicy defaultSystemProvider="{prov}" defaultSystemProviderType="{typ}"/>{comps}</ComplicationSlot>'
+    return f'<ComplicationSlot slotId="{i}" {geo(box)} displayName="{label}" isCustomizable="TRUE" supportedTypes="{" ".join(t for t, _ in inner if t != "EMPTY")} EMPTY">{HIDE}<BoundingBox x="0" y="0" width="{box[2]}" height="{box[3]}"/><DefaultProviderPolicy defaultSystemProvider="{prov}" defaultSystemProviderType="{typ}"/>{comps}</ComplicationSlot>'
 sx, sy = 170, 32
 sunin = f'<PartDraw x="36" y="5" width="76" height="26"><RoundRectangle x="0" y="0" width="76" height="26" cornerRadiusX="3" cornerRadiusY="3"><Fill color="{WIN}"/></RoundRectangle></PartDraw>' \
   + cond([('ma_ikone', '[COMPLICATION.MONOCHROMATIC_IMAGE] != null', f'<PartImage x="0" y="2" width="32" height="32" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/></PartImage>')],
@@ -211,9 +238,13 @@ sunin = f'<PartDraw x="36" y="5" width="76" height="26"><RoundRectangle x="0" y=
          text((SUN[0]-sx, -2, SUN[2], 40), '%s', ['[COMPLICATION.TEXT]'], 30, AMBER, 'piksel'))
 ew, eh, ex0, ey0 = 168, 25, 12, 9
 def ev(tpl, ex): return text((ex0+8, ey0-6, ew-16, eh+12), tpl, ex, 25, AMBER, 'piksel', 'CENTER', True)
+def bez_teraz(default, k):  # wydarzenie, które trwa: zegarek wysyła "Teraz: nazwa" / "Now: nazwa"; zostaje sama nazwa
+    T = '[COMPLICATION.TEXT]'
+    return cond([(f'dosc_znakow_{k}', f'textLength({T}) > 8', cond([(f'teraz_{k}', f'subText({T}, 0, 6) == "Teraz:"', ev('%s', [f'subText({T}, 7, textLength({T}))'])),
+                 (f'now_{k}', f'subText({T}, 0, 4) == "Now:"', ev('%s', [f'subText({T}, 5, textLength({T}))']))], default))], default)
 event_long = win(ew, eh, ex0, ey0) + cond([('ma_godzine', '[COMPLICATION.TITLE] != null', ev('%s %s', ['subText([COMPLICATION.TITLE], 0, 5)', '[COMPLICATION.TEXT]']))],
   cond([('dlugi', 'textLength([COMPLICATION.TEXT]) > 16', cond([('brak', 'subText([COMPLICATION.TEXT], 0, 4) == "Brak" || subText([COMPLICATION.TEXT], 0, 4) == "No u"', ev('no_events', []))],
-       ev('%s', ['[COMPLICATION.TEXT]'])))], ev('%s', ['[COMPLICATION.TEXT]'])))
+       bez_teraz(ev('%s', ['[COMPLICATION.TEXT]']), 'a')))], bez_teraz(ev('%s', ['[COMPLICATION.TEXT]']), 'b')))
 event_short = win(ew, eh, ex0, ey0) + cond([('ma_tytul', '[COMPLICATION.TITLE] != null', ev('%s %s', ['[COMPLICATION.TEXT]', '[COMPLICATION.TITLE]']))], ev('%s', ['[COMPLICATION.TEXT]']))
 
 # --- wymienne wskazania: domyślnie puste (widać oryginał), po wyborze zakrywają go -----
@@ -229,7 +260,11 @@ def swap(i, n, bx, cov, ic, wn, size, nd):
     txt = text((wn[0]-X+3, wn[1]-Y-6, wn[2]-6, wn[3]+12), '%s', ['[COMPLICATION.TEXT]'], size, AMBER, 'piksel_wysoki', 'CENTER', True).replace(f'x="{wn[0]-X-3}"', f'x="{wn[0]-X+1}"').replace(f'width="{wn[2]+6}"', f'width="{wn[2]-2}"')
     ico = cond([('ma_ikone', '[COMPLICATION.MONOCHROMATIC_IMAGE] != null', f'<PartImage x="{ic[0]-X}" y="{ic[1]-Y}" width="{ic[2]}" height="{ic[2]}" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/></PartImage>')],
                f'<PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000"/></Rectangle></PartDraw>')
-    out = [('SHORT_TEXT', base+ico+txt)]
+    # bez ikony: przy pogodzie dublowała tę pod wskaźnikiem; krótki tekst wygląda jak domyślna temperatura
+    T = '[COMPLICATION.TEXT]'
+    duzy = text((TEMP[0]-X, TEMP[1]-Y, TEMP[2], TEMP[3]), '%s', [T], 30, AMBER, 'piksel')
+    out = [('SHORT_TEXT', base + cond([('dlugi_tekst', f'textLength({T}) > 4', txt)], duzy)),
+           ('EMPTY', tap((0, 0, W, H), WEATHER_APP))]
     if nd:
         img, hub, a0, sw = nd; c = '[COMPLICATION.%s]'
         def nx(v, lo, hi): return base + ico + needle_xml(img, (hub[0]-X, hub[1]-Y), f'{a0} + (clamp({v}, {lo}, {hi}) - {lo}) / ({hi} - {lo}) * {sw}') + txt
@@ -237,12 +272,15 @@ def swap(i, n, bx, cov, ic, wn, size, nd):
                ('GOAL_PROGRESS', nx(c%'GOAL_PROGRESS_VALUE', '0', c%'GOAL_PROGRESS_TARGET_VALUE'))] + out
     sl = slot(i, bx, 'slot_'+n, 'EMPTY', 'EMPTY', out)
     return sl.replace(f'<BoundingBox x="0" y="0" width="{W}" height="{H}"/>', f'<BoundingBox x="0" y="0" width="{W}" height="112"/>') if n == 'turbo' else sl
-SLOTS = ''.join(swap(i+3, *a) for i, a in enumerate(SWAP))
+# niewidoczne pole na obrotomierzu: dotknięcie otwiera aplikację, która liczy kroki (działa na każdym zegarku)
+STEPTAP = f'<ComplicationSlot slotId="4" {geo((56, 204, 136, 122))} displayName="slot_steps" isCustomizable="FALSE" supportedTypes="SHORT_TEXT EMPTY">{HIDE}<BoundingBox x="0" y="0" width="136" height="122"/><DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT"/><Complication type="SHORT_TEXT">{EMPTY}</Complication></ComplicationSlot>'
+SLOTS = STEPTAP + ''.join(swap(i+3, *a) for i, a in enumerate(SWAP))
 xml = f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- Plik tworzony przez tools/build.py -->
 <WatchFace width="450" height="450" clipShape="CIRCLE">
 <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
 <Metadata key="PREVIEW_TIME" value="21:44:00"/>
+{CONF}
 <BitmapFonts>{bitmap('pogoda_dzien', {})}{bitmap('pogoda_noc', NIGHT)}</BitmapFonts>
 <Scene backgroundColor="#000000">
 {group('dzien', '<PartImage x="0" y="0" width="450" height="450"><Image resource="tlo"/></PartImage>' + DATA, '', HIDE)}
@@ -263,6 +301,9 @@ import base64
 def im(n, x, y, w, a=0):
     d = base64.b64encode(open(f'{DR}/{n}.png', 'rb').read()).decode()
     return f'<image x="{x}" y="{y}" width="{w}" height="{w}" href="data:image/png;base64,{d}" transform="rotate({a} {x+w/2} {y+w/2})"/>'
+def im2(n, x, y, w, h):
+    d = base64.b64encode(open(f'{DR}/{n}.png', 'rb').read()).decode()
+    return f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="data:image/png;base64,{d}"/>'
 def pix(x, t, a='middle', y=92.5): return f'<text x="{x}" y="{y}" font-family="TarczaPiksel" font-size="30" fill="{AMBER}" text-anchor="{a}">{t}</text>'
 def face(st=4215, hr=72, bat=82, temp='-3', sun='7:46', ev='14:00 DENTIST', wx='w_cloud', d='TUE', m='DEC', lab='x1000', note=False, pm=''):
     s = im('tlo', 0, 0, 450) + im(wx, 182, 372, 27) + im('slonce', 170, 34, 32)
@@ -280,8 +321,8 @@ def face(st=4215, hr=72, bat=82, temp='-3', sun='7:46', ev='14:00 DENTIST', wx='
     return s + f'<text x="226" y="424.3" font-family="TarczaPiksel" font-size="25" fill="{AMBER}" text-anchor="middle">{ev}</text>'
 CLIP = '<defs><clipPath id="c"><circle cx="225" cy="225" r="225"/></clipPath></defs>'
 clip = lambda s: f'{CLIP}<g clip-path="url(#c)">{s}</g>'
-own = im('moja_grafika', 206, 199, 36) if OWN else ''
-png(clip(face() + own), 'preview', 450, 450)
+logo = lambda n: im2(LOGOS[n][1], *LOGOS[n][2])
+png(clip(face() + logo(0)), 'preview', 450, 450)
 aod = '<rect width="450" height="450"/>' + nb + seg(TIME, '21:44', Z_TIME, '#b86f14')
 PLF = dict(ev='14:00 LEKARZ', d='WTO', m='GRU', lab='x1000')
 def sheet(faces, name):
@@ -294,8 +335,6 @@ def swapped():  # przykład: w polu pogody słońce, w polu słońca pogoda
     n, bx, cov, ic, wn, size, nd = SWAP[0]
     s = face(sun='-3', **PLF) + im2('pole_'+n, *bx) + icon('sunrise', *ic) + f'<text x="115" y="372.5" font-family="TarczaPikselWysoki" font-size="20" fill="{AMBER}" text-anchor="middle">7:46</text>'
     return s + '<rect x="169" y="32" width="36" height="37" fill="#050607"/>' + icon('cloud', 170, 34, 32)
-def im2(n, x, y, w, h):
-    d = base64.b64encode(open(f'{DR}/{n}.png', 'rb').read()).decode()
-    return f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="data:image/png;base64,{d}"/>'
 sheet([swapped()], 'podglad-zmienione')
 sheet([face(**{**PLF, 'bat': 8, 'note': True})], 'podglad-rezerwa')
+sheet([face(note=True) + logo(i) for i in range(len(LOGOS))], 'logo')

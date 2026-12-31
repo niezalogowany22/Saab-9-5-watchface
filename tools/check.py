@@ -23,7 +23,7 @@ near = lambda a, b: abs(a-b) < .1
 assert near(ev(kroki, STEP_COUNT=0), 155) and near(ev(kroki, STEP_COUNT=7000), 385) and near(ev(kroki, STEP_COUNT=25000), 385)
 assert near(ev(turbo, HEART_RATE=0), 197) and near(ev(turbo, HEART_RATE=180), 323) and near(ev(turbo, HEART_RATE=220), 323)
 assert near(ev(bat, BATTERY_PERCENT=0), 45) and near(ev(bat, BATTERY_PERCENT=100), -45)
-assert x.count('<ComplicationSlot ') == 3
+assert x.count('<ComplicationSlot ') == 4 and x.count('isCustomizable="TRUE"') == 3
 import xml.etree.ElementTree as ET
 keys = [{e.get('name'): e.text for e in ET.parse(f'{R}/{d}/strings.xml').getroot()} for d in ('values', 'values-pl')]
 assert keys[0].keys() == keys[1].keys()

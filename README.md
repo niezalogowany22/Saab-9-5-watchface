@@ -1,6 +1,6 @@
 # SAAB 9-5 Watchface for Wear OS
 
-[Polski](#polski) | [English](#english)
+[Polski](#polski) | [English](#english) | [Changelog](CHANGELOG.md)
 
 ## Polski
 
@@ -27,11 +27,29 @@ INFO DISPL świeci, gdy są nieprzeczytane powiadomienia. Check engine zapala si
 
 Przytrzymaj tarczę, wejdź w Dostosuj i dotknij pola. Zmienić można liczbę przy wskaźniku temperatury, wschód i zachód słońca oraz wydarzenie. Lista dostępnych wskazań zależy od aplikacji na zegarku.
 
+Tam też wybierzesz logo na środku: 95, 95 Sedan, 95 SportCombi, 93, Saab albo gryf. Możesz je też wyłączyć.
+
+<img src="docs/img/6-logo.png" width="49%"> <img src="docs/img/7-dotyk.png" width="49%">
+
+Dotknij obrotomierza, a otworzą się kroki. Tak samo działa godzina (alarm), data (kalendarz), turbo (tętno), paliwo (bateria) i temperatura (pogoda). Skrót do pogody działa na zegarkach Samsunga.
+
 Napisy są po polsku, gdy zegarek jest po polsku. W każdym innym języku są po angielsku. Format godziny i jednostki temperatury tarcza bierze z ustawień zegarka.
 
 ### Instalacja
 
 Potrzebny jest zegarek z Wear OS 5 lub nowszym. Tarcza była sprawdzana tylko na Galaxy Watch 4 Classic. Plik `.apk` pobierz z zakładki Releases.
+
+#### Z telefonu, Tellyscope
+
+1. Na zegarku wejdź w Ustawienia, Informacje o zegarku, Oprogramowanie i 7 razy dotknij wersji oprogramowania.
+2. W Opcjach programisty włącz debugowanie ADB i debugowanie bezprzewodowe. Zegarek i telefon muszą być w tej samej sieci Wi-Fi.
+3. Wybierz „Sparuj nowe urządzenie”. Zobaczysz adres IP, port i 6-cyfrowy kod. Nie zamykaj tego ekranu.
+4. Zainstaluj na telefonie [Tellyscope](https://github.com/man15h/tellyscope). To aplikacja do telewizorów, ale z zegarkiem też działa.
+5. Dodaj w niej nowe urządzenie i wpisz dane z zegarka: IP, port i kod.
+6. Po połączeniu wejdź w Apps, Install app i wybierz pobrany plik `.apk`.
+7. Przytrzymaj obecną tarczę na zegarku i wybierz nową. Potem wyłącz debugowanie.
+
+Jeśli nie łączy, wygeneruj nowy kod i sprawdź port, bo za każdym razem jest inny.
 
 #### Z telefonu, AnExplorer
 
@@ -95,11 +113,29 @@ INFO DISPL lights up when you have unread notifications. Check engine comes on b
 
 Hold the watch face, tap Customize, then tap a field. You can change the number next to the temperature gauge, the sunrise/sunset field and the event. What you can pick depends on the apps on your watch.
 
+That's also where you pick the logo in the middle: 95, 95 Sedan, 95 SportCombi, 93, Saab or the griffin. You can turn it off too.
+
+<img src="docs/img/6-logo-en.png" width="49%"> <img src="docs/img/7-dotyk-en.png" width="49%">
+
+Tap the rev counter and your steps open. The time (alarms), date (calendar), turbo (pulse), fuel (battery) and temperature (weather) work the same way. The weather shortcut works on Samsung watches.
+
 Labels are in Polish on a watch set to Polish and in English everywhere else. Time format and temperature units follow the watch settings.
 
 ### Installing
 
 You need a watch with Wear OS 5 or newer. It has only been tested on a Galaxy Watch 4 Classic. Download the `.apk` from Releases.
+
+#### From your phone, Tellyscope
+
+1. On the watch, open Settings, About watch, Software information and tap the software version 7 times.
+2. In Developer options, turn on ADB debugging and wireless debugging. The watch and the phone have to be on the same Wi-Fi.
+3. Tap "Pair new device". You'll see an IP address, a port and a 6-digit code. Keep that screen open.
+4. Install [Tellyscope](https://github.com/man15h/tellyscope) on the phone. It's made for TVs, but it works with the watch too.
+5. Add a new device in the app and enter the IP, port and code from the watch.
+6. Once it's connected, go to Apps, Install app and pick the `.apk` you downloaded.
+7. Hold the current watch face and pick the new one. Turn debugging off afterwards.
+
+If it won't connect, generate a new code and check the port, because it's different every time.
 
 #### From your phone, AnExplorer
 
@@ -140,8 +176,9 @@ If you see dashes instead of the temperature, check that location is on.
 
 ---
 
-Nazwy i znaki należą do ich właścicieli.
-Names and trademarks belong to their owners.
+Projekt hobbystyczny, niezwiązany z marką Saab. Nazwy i znaki należą do ich właścicieli.
+
+Hobby project, not affiliated with Saab. Names and trademarks belong to their owners.
 
 <details>
 <summary>Dla grzebiących w kodzie / For tinkerers</summary>

@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.niezalogowany22.nightgauges"
         minSdk = 34 // Wear OS 5: pogoda wymaga Watch Face Format v2
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // Klucz podpisu przychodzi z sekretów GitHuba (KEYSTORE_BASE64, KEYSTORE_PASSWORD).

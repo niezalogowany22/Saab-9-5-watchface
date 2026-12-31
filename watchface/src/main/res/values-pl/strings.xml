@@ -25,4 +25,13 @@
   <string name="month_10">PAŹ</string>
   <string name="month_11">LIS</string>
   <string name="month_12">GRU</string>
+  <string name="conf_logo">Logo</string>
+  <string name="logo_95">95</string>
+  <string name="logo_95_sedan">95 Sedan</string>
+  <string name="logo_95_sportcombi">95 SportCombi</string>
+  <string name="logo_93">93</string>
+  <string name="logo_napis">Saab</string>
+  <string name="logo_godlo">Gryf</string>
+  <string name="logo_brak">Bez logo</string>
+  <string name="slot_steps">Kroki</string>
 </resources>

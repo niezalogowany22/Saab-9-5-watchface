@@ -25,4 +25,13 @@
   <string name="month_10">OCT</string>
   <string name="month_11">NOV</string>
   <string name="month_12">DEC</string>
+  <string name="conf_logo">Logo</string>
+  <string name="logo_95">95</string>
+  <string name="logo_95_sedan">95 Sedan</string>
+  <string name="logo_95_sportcombi">95 SportCombi</string>
+  <string name="logo_93">93</string>
+  <string name="logo_napis">Saab</string>
+  <string name="logo_godlo">Griffin</string>
+  <string name="logo_brak">No logo</string>
+  <string name="slot_steps">Steps</string>
 </resources>
