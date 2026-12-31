@@ -8,6 +8,10 @@ Tarcza na Wear OS wzorowana na zegarach w Saabie 9-5. Obrotomierz liczy kroki, t
 
 <img src="docs/img/1-tarcza.png" width="49%"> <img src="docs/img/2-opis.png" width="49%">
 
+Tarcza jest darmowa. Jeśli Ci się podoba, możesz postawić mi kawę.
+
+<a href="https://buycoffee.to/niezalogowany22"><img src="docs/img/kawa.png" height="48" alt="Postaw mi kawę na buycoffee.to"></a>
+
 ### Co jest na tarczy
 
 - godzina, data, najbliższy wschód albo zachód słońca
@@ -93,6 +97,10 @@ Jeśli w miejscu pogody są kreski, sprawdź, czy zegarek ma włączoną lokaliz
 A watch face for Wear OS , modelled on the gauges of a Saab 9-5. The rev counter counts steps, the turbo gauge shows your pulse and the fuel gauge is the battery.
 
 <img src="docs/img/1-tarcza-en.png" width="49%"> <img src="docs/img/2-opis-en.png" width="49%">
+
+The watch face is free. If you like it, you can buy me a coffee.
+
+<a href="https://buycoffee.to/niezalogowany22"><img src="docs/img/kawa-en.png" height="48" alt="Buy me a coffee on buycoffee.to"></a>
 
 ### What it shows
 
